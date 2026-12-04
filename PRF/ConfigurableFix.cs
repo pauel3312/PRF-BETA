@@ -5,7 +5,8 @@ using HarmonyLib;
 namespace PRF;
 
 /// <summary>
-///     Fix class with config, all ConfigurableFix instances get automatically instantiated if enabled.
+///     ConfigurableFix is a base class that allows autoloading by PRF and has a main IsPatched toggle.
+///     Harmony is managed by PRF.
 /// </summary>
 public abstract class ConfigurableFix : HarmonyPatch
 {
@@ -19,7 +20,7 @@ public abstract class ConfigurableFix : HarmonyPatch
     private bool IsPatched { get; set; }
     
     /// <summary>
-    ///     if true, this is enabled by default
+    ///     Change this to set if your fix is to be disabled by default.
     /// </summary>
     protected virtual bool DefaultEnabled => true;
     
@@ -30,7 +31,8 @@ public abstract class ConfigurableFix : HarmonyPatch
     
     
     /// <summary>
-    ///     Main constructor for ConfigurableFix class
+    ///     Main constructor of <see cref="ConfigurableFix"/>
+    ///     Must be declared in the derived class, as this is what PRF calls.
     /// </summary>
     /// <param name="config"></param>
     protected ConfigurableFix(ConfigFile config)
