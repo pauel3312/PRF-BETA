@@ -1,6 +1,7 @@
 #if CLIENT
 using BepInEx.Configuration;
 using HarmonyLib;
+using JetBrains.Annotations;
 using Rewired;
 using UnityEngine;
 
@@ -126,6 +127,7 @@ internal class ThrottleInputFix : ConfigurableFix
     }
     
     // "API" for optional companion mods, null = use configured mode, true = Relative, false = Absolute
+    [UsedImplicitly]
     internal static void SetAnalogueIncrementalInputModeOverride(bool? relative)
     {
         _analogueIncrementalRelativeOverride = relative;
@@ -159,6 +161,13 @@ internal class ThrottleInputFix : ConfigurableFix
             axisModifier, inputKind);
         ApplyThrottleOutput(__instance);
         
+        if (__instance is { hasUsedThrottle: false, simulatedThrottle: > 0 })
+        {
+            __instance.hasUsedThrottle = true;
+            var field = AccessTools.Field(__instance.GetType(), "<OnFirstThrottleUse>k__BackingField");
+            if (field.GetValue(__instance) is System.Action firstThrottleUse)
+                firstThrottleUse.Invoke();
+        }
         return false;
     }
     

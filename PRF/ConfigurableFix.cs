@@ -4,16 +4,35 @@ using HarmonyLib;
 
 namespace PRF;
 
-internal abstract class ConfigurableFix : HarmonyPatch
+/// <summary>
+///     Fix class with config, all ConfigurableFix instances get automatically instantiated if enabled.
+/// </summary>
+public abstract class ConfigurableFix : HarmonyPatch
 {
     private readonly ConfigEntry<bool> _enabled;
+    
+    /// <summary>
+    ///     called when enabled changes
+    /// </summary>
+    protected Action<bool>? EnabledChanged;
     private Harmony? Harmony { get; }
     private bool IsPatched { get; set; }
     
+    /// <summary>
+    ///     if true, this is enabled by default
+    /// </summary>
     protected virtual bool DefaultEnabled => true;
     
+    /// <summary>
+    ///     Fix description
+    /// </summary>
     protected virtual string Description => $"If true, {GetType().Name} is enabled.";
     
+    
+    /// <summary>
+    ///     Main constructor for ConfigurableFix class
+    /// </summary>
+    /// <param name="config"></param>
     protected ConfigurableFix(ConfigFile config)
     {
         var type = GetType().Name;
@@ -27,6 +46,7 @@ internal abstract class ConfigurableFix : HarmonyPatch
     
     private void OnEnabledChanged(object sender, EventArgs e)
     {
+        EnabledChanged?.Invoke(_enabled.Value);
         if (_enabled.Value)
             ApplyPatches();
         else
